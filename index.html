@@ -69,7 +69,8 @@
   .laps-head { display: flex; align-items: baseline; justify-content: space-between;
     padding-bottom: 10px; border-bottom: 1px solid var(--hair); }
   .laps-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
-  .laps-head a { font-size: 14px; color: var(--muted); }
+  .laps-head a, .laps-head button { font-size: 14px; color: var(--muted); margin-left: 18px; }
+  .laps-head button:hover { color: var(--bad); }
   .laps { list-style: none; margin: 0; padding: 0; }
   .lap { display: grid; grid-template-columns: 36px 1fr auto; column-gap: 14px; align-items: baseline;
     padding: 14px 0; border-bottom: 1px solid var(--hair); }
@@ -147,7 +148,7 @@
   </section>
 
   <section>
-    <div class="laps-head"><h2>Vueltas</h2><a href="/vueltas.csv" download>Descargar CSV</a></div>
+    <div class="laps-head"><h2>Vueltas</h2><span class="pc-only"><button id="clearBtn">Borrar</button><a href="/vueltas.csv" download>Descargar CSV</a></span></div>
     <ol class="laps" id="laps"></ol>
     <p class="empty" id="lapsEmpty">Todavía no hay vueltas.</p>
   </section>
@@ -456,9 +457,14 @@ $("teamForm").onsubmit = async (e) => {
 
 if (REMOTE) {                                   // en el movil: solo mirar
   $("qrBtn").hidden = true;
-  document.querySelector(".laps-head a").hidden = true;
+  document.querySelector(".pc-only").hidden = true;
   $("title").disabled = true;
 }
+$("clearBtn").onclick = async () => {
+  if (!S.history.length || !confirm("¿Borrar todas las vueltas guardadas?")) return;
+  await fetch("/borrar", { method: "POST" }).catch(() => null);
+};
+
 connect();
 requestAnimationFrame(frame);
 </script>
